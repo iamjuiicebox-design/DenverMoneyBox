@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Denver Money Box</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@500;600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+  :root{
+    --paper:#F2F0E8;
+    --paper-raised:#FAF9F4;
+    --ink:#1F2A24;
+    --ink-soft:#5B6459;
+    --rule:#D8D5C6;
+    --rule-strong:#B8B4A2;
+    --teal:#2F6E5C;
+    --teal-bg:#E4EEE9;
+    --brick:#8C3B2E;
+    --brick-bg:#F3E6E2;
+    --gold:#B08D3E;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{
+    max-width:880px;
+    margin:0 auto;
+    padding:2.5rem 1.5rem 4rem;
+  }
+  header{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    border-bottom:2px solid var(--ink);
+    padding-bottom:0.9rem;
+    margin-bottom:0.4rem;
+    gap:1rem;
+    flex-wrap:wrap;
+  }
+  h1{
+    font-family:'Source Serif 4',serif;
+    font-weight:600;
+    font-size:2rem;
+    margin:0;
+    letter-spacing:0.2px;
+  }
+  h1 span{
+    color:var(--gold);
+  }
+  .masthead-sub{
+    font-family:'Source Serif 4',serif;
+    font-style:italic;
+    font-size:0.85rem;
+    color:var(--ink-soft);
+    margin:0.15rem 0 0;
+  }
+  .session{
+    text-align:right;
+    font-size:0.75rem;
+    color:var(--ink-soft);
+  }
+  .session .who-label{display:block;margin-bottom:0.35rem;}
+  .subline{
+    font-size:0.85rem;
+    color:var(--ink-soft);
+    margin:0 0 2rem;
+  }
+
+  .entry-card{
+    background:var(--paper-raised);
+    border:1px solid var(--rule);
+    border-radius:8px;
+    padding:1.25rem 1.25rem 1.1rem;
+    margin-bottom:2.25rem;
+  }
+  .entry-title{
+    font-size:0.75rem;
+    text-transform:uppercase;
+    letter-spacing:0.08em;
+    color:var(--ink-soft);
+    margin:0 0 0.9rem;
+  }
+  .entry-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(130px, 1fr));
+    gap:0.75rem;
+    align-items:end;
+  }
+  .field label{
+    display:block;
+    font-size:0.72rem;
+    color:var(--ink-soft);
+    margin-bottom:0.3rem;
+  }
+  .field input,.field select{
+    width:100%;
+    font-family:'Inter',sans-serif;
+    font-size:0.92rem;
+    padding:0.5rem 0.6rem;
+    border:1px solid var(--rule-strong);
+    border-radius:4px;
+    background:#fff;
+    color:var(--ink);
+  }
+  .field input:focus,.field select:focus{
+    outline:none;
+    border-color:var(--gold);
+  }
+  .field.amount input{
+    font-family:'IBM Plex Mono',monospace;
+  }
+  .entry-actions{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-top:1rem;
+  }
+  .hint{
+    font-size:0.78rem;
+    color:var(--ink-soft);
+  }
+  button{
+    font-family:'Inter',sans-serif;
+    font-weight:500;
+    font-size:0.88rem;
+    padding:0.55rem 1.1rem;
+    border-radius:5px;
+    border:1px solid var(--ink);
+    background:var(--ink);
+    color:var(--paper-raised);
+    cursor:pointer;
+  }
+  button:hover{opacity:0.88;}
+  button.secondary{
+    background:transparent;
+    color:var(--ink-soft);
+    border:1px solid var(--rule-strong);
+    font-size:0.78rem;
+    padding:0.35rem 0.7rem;
+  }
+  button:disabled{opacity:0.5;cursor:not-allowed;}
+
+  .field-warn{
+    font-size:0.72rem;
+    color:var(--gold);
+    margin-top:0.3rem;
+    min-height:1em;
+  }
+  .name-flag{
+    text-decoration:underline dotted var(--gold);
+    text-underline-offset:2px;
+    cursor:help;
+  }
+  .section-label{
+    font-family:'Source Serif 4',serif;
+    font-size:1.1rem;
+    font-weight:600;
+    margin:0 0 0.75rem;
+  }
+
+  table{
+    width:100%;
+    border-collapse:collapse;
+    font-size:0.88rem;
+  }
+  thead th{
+    text-align:left;
+    font-size:0.7rem;
+    text-transform:uppercase;
+    letter-spacing:0.06em;
+    color:var(--ink-soft);
+    font-weight:500;
+    padding:0.5rem 0.5rem;
+    border-bottom:2px solid var(--ink);
+  }
+  tbody td{
+    padding:0.65rem 0.5rem;
+    border-bottom:1px solid var(--rule);
+    vertical-align:top;
+  }
+  tbody tr:hover{background:rgba(0,0,0,0.02);}
+  .num{
+    font-family:'IBM Plex Mono',monospace;
+    text-align:right;
+    white-space:nowrap;
+  }
+  .credit{color:var(--teal);}
+  .debit{color:var(--brick);}
+  .muted{color:var(--ink-soft);font-size:0.8rem;}
+  .del-btn{
+    background:none;
+    border:none;
+    color:var(--ink-soft);
+    font-size:0.78rem;
+    cursor:pointer;
+    padding:0.2rem 0.4rem;
+  }
+  .del-btn:hover{color:var(--brick);}
+  .empty{
+    padding:2rem 0.5rem;
+    text-align:center;
+    color:var(--ink-soft);
+    font-size:0.9rem;
+  }
+
+  .balances{
+    margin-top:2.5rem;
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+    gap:0.75rem;
+  }
+  .bal-card{
+    background:var(--paper-raised);
+    border:1px solid var(--rule);
+    border-radius:8px;
+    padding:0.9rem 1rem;
+  }
+  .bal-name{
+    font-size:0.82rem;
+    font-weight:500;
+    margin-bottom:0.5rem;
+  }
+  .bal-line{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    font-size:0.78rem;
+    color:var(--ink-soft);
+    padding:0.15rem 0;
+  }
+  .bal-line .v{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:0.85rem;
+    color:var(--ink);
+  }
+  .bal-net{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    border-top:1px solid var(--rule);
+    margin-top:0.4rem;
+    padding-top:0.4rem;
+  }
+  .bal-net .label{
+    font-size:0.78rem;
+    color:var(--ink-soft);
+  }
+  .bal-amt{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:1.15rem;
+  }
+  .bal-note{
+    font-size:0.7rem;
+    color:var(--ink-soft);
+    margin-top:0.15rem;
+  }
+
+  .total-card{
+    background:var(--ink);
+    border-radius:8px;
+    padding:1rem 1.25rem;
+    margin-top:1.5rem;
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+  }
+  .total-card .label{
+    font-size:0.85rem;
+    color:var(--paper-raised);
+    opacity:0.75;
+  }
+  .total-card .amt{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:1.3rem;
+    color:var(--paper-raised);
+  }
+
+  .footer-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-top:1.5rem;
+  }
+  .status{
+    font-size:0.75rem;
+    color:var(--ink-soft);
+  }
+  .status.err{color:var(--brick);}
+
+  /* ---- Auth screen ---- */
+  .auth-view{
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:1.5rem;
+  }
+  .auth-card{
+    width:100%;
+    max-width:380px;
+    background:var(--paper-raised);
+    border:1px solid var(--rule);
+    border-radius:10px;
+    padding:2rem 1.75rem 1.75rem;
+    text-align:center;
+  }
+  .auth-card h1{font-size:1.7rem;}
+  .auth-card .masthead-sub{margin-bottom:1.5rem;}
+  .auth-field{text-align:left;margin-bottom:0.85rem;}
+  .auth-field label{
+    display:block;
+    font-size:0.72rem;
+    color:var(--ink-soft);
+    margin-bottom:0.3rem;
+  }
+  .auth-field input{
+    width:100%;
+    font-family:'Inter',sans-serif;
+    font-size:0.95rem;
+    padding:0.55rem 0.7rem;
+    border:1px solid var(--rule-strong);
+    border-radius:5px;
+    background:#fff;
+    color:var(--ink);
+  }
+  .auth-field input:focus{outline:none;border-color:var(--gold);}
+  .auth-buttons{display:flex;gap:0.6rem;margin-top:1.1rem;}
+  .auth-buttons button{flex:1;}
+  .auth-error{
+    color:var(--brick);
+    font-size:0.8rem;
+    margin-top:0.9rem;
+    min-height:1em;
+  }
+  .setup-notice{
+    background:var(--brick-bg);
+    border:1px solid var(--brick);
+    color:var(--brick);
+    border-radius:6px;
+    padding:0.75rem 0.85rem;
+    font-size:0.8rem;
+    text-align:left;
+    margin-bottom:1.25rem;
+    line-height:1.5;
+  }
+  .setup-notice code{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:0.75rem;
+  }
+  .hidden{display:none !important;}
+
+  /* ===== Mobile ===== */
+  @media (max-width:640px){
+    .wrap{padding:1.5rem 1rem 3rem;}
+    h1{font-size:1.6rem;}
+
+    header{flex-direction:column;align-items:flex-start;}
+    .session{
+      text-align:left;
+      display:flex;
+      align-items:center;
+      gap:0.75rem;
+      width:100%;
+    }
+    .session .who-label{margin-bottom:0;}
+
+    .entry-grid{grid-template-columns:1fr 1fr;}
+    /* Full-width rows for the free-text fields so they aren't cramped */
+    .entry-grid .field:nth-child(3){grid-column:1 / -1;}
+    .entry-actions{
+      flex-direction:column;
+      align-items:stretch;
+      gap:0.75rem;
+    }
+    .entry-actions .hint{order:2;text-align:center;}
+    .entry-actions #add-btn{order:1;width:100%;padding:0.8rem;}
+
+    /* iOS zooms on focus when inputs are < 16px — force 16px on mobile */
+    .field input,.field select,.auth-field input{font-size:16px;}
+
+    /* Turn the transactions table into stacked cards */
+    #table-holder table,
+    #table-holder thead,
+    #table-holder tbody,
+    #table-holder tr,
+    #table-holder td{display:block;width:100%;}
+    #table-holder thead{
+      position:absolute;
+      width:1px;height:1px;
+      overflow:hidden;
+      clip:rect(0 0 0 0);
+    }
+    #table-holder tr{
+      background:var(--paper-raised);
+      border:1px solid var(--rule);
+      border-radius:8px;
+      padding:0.9rem 1rem;
+      margin-bottom:0.85rem;
+    }
+    #table-holder tr:hover{background:var(--paper-raised);}
+    #table-holder td{
+      border:none;
+      padding:0.28rem 0;
+      display:flex;
+      justify-content:space-between;
+      align-items:baseline;
+      gap:1rem;
+      text-align:right;
+    }
+    #table-holder td::before{
+      content:attr(data-label);
+      font-size:0.7rem;
+      text-transform:uppercase;
+      letter-spacing:0.05em;
+      color:var(--ink-soft);
+      font-weight:500;
+      text-align:left;
+      flex-shrink:0;
+    }
+    #table-holder td.num{
+      font-size:1.05rem;
+      padding:0.4rem 0 0.5rem;
+    }
+    #table-holder td.row-actions{
+      justify-content:flex-end;
+      border-top:1px solid var(--rule);
+      margin-top:0.4rem;
+      padding-top:0.6rem;
+    }
+    #table-holder td.row-actions::before{content:none;}
+    #table-holder .del-btn{
+      padding:0.35rem 0.9rem;
+      border:1px solid var(--rule-strong);
+      border-radius:5px;
+    }
+
+    .total-card{flex-direction:column;align-items:flex-start;gap:0.35rem;}
+  }
+
+  @media (max-width:400px){
+    .entry-grid{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ===================== LOGIN VIEW ===================== -->
+<div id="auth-view" class="auth-view">
+  <div class="auth-card">
+    <h1>The Denver<span> Money Box</span></h1>
+    <p class="masthead-sub">Don&rsquo;t be a Judas</p>
+
+    <div id="setup-notice" class="setup-notice hidden">
+      <strong>Not configured yet.</strong> Paste your Firebase project settings into the
+      <code>firebaseConfig</code> block near the bottom of this file, then reload.
+    </div>
+
+    <div id="auth-form">
+      <div class="auth-field">
+        <label for="auth-password">Password</label>
+        <input id="auth-password" type="password" autocomplete="current-password" placeholder="Enter the shared password" />
+      </div>
+      <div class="auth-buttons">
+        <button id="login-btn">Unlock</button>
+      </div>
+
+      <div id="auth-error" class="auth-error"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== APP VIEW ===================== -->
+<div id="app-view" class="wrap hidden">
+
+  <header>
+    <div>
+      <h1>The Denver<span> Money Box</span></h1>
+      <p class="masthead-sub">Don&rsquo;t be a Judas</p>
+    </div>
+    <div class="session">
+      <span class="who-label" id="session-email">Unlocked</span>
+      <button class="secondary" id="logout-btn">Lock</button>
+    </div>
+  </header>
+  <p class="subline">Every entry here syncs live for anyone signed in to this ledger.</p>
+
+  <div class="entry-card">
+    <p class="entry-title">Record a transaction</p>
+    <div class="entry-grid">
+      <div class="field">
+        <label for="f-person">Your name</label>
+        <select id="f-person">
+          <option value="Devan">Devan</option>
+          <option value="Emery">Emery</option>
+        </select>
+        <div class="field-warn"></div>
+      </div>
+      <div class="field">
+        <label for="f-direction">Sent or received</label>
+        <select id="f-direction">
+          <option value="Sent">Sent</option>
+          <option value="Received">Received</option>
+        </select>
+        <div class="field-warn"></div>
+      </div>
+      <div class="field">
+        <label for="f-counterparty">Sent to / received from</label>
+        <input id="f-counterparty" type="text" placeholder="Who's on the other end" />
+        <div class="field-warn" id="counterparty-warn"></div>
+      </div>
+      <div class="field">
+        <label for="f-purpose">For</label>
+        <input id="f-purpose" type="text" placeholder="What it was for" />
+        <div class="field-warn"></div>
+      </div>
+      <div class="field amount">
+        <label for="f-amount">Amount</label>
+        <input id="f-amount" type="number" step="0.01" placeholder="0.00" />
+        <div class="field-warn"></div>
+      </div>
+      <div class="field">
+        <label for="f-method">Payment method</label>
+        <select id="f-method">
+          <option value="Cash">Cash</option>
+          <option value="Venmo">Venmo</option>
+          <option value="Zelle">Zelle</option>
+          <option value="PayPal">PayPal</option>
+          <option value="Bank transfer">Bank transfer</option>
+          <option value="Check">Check</option>
+          <option value="Card">Card</option>
+          <option value="Other">Other</option>
+        </select>
+        <div class="field-warn"></div>
+      </div>
+      <div class="field">
+        <label for="f-date">Date</label>
+        <input id="f-date" type="date" />
+        <div class="field-warn"></div>
+      </div>
+    </div>
+    <div class="entry-actions">
+      <span class="hint">Date defaults to today, but you can backdate an entry.</span>
+      <button id="add-btn">Add entry</button>
+    </div>
+  </div>
+
+  <p class="section-label">Transactions</p>
+  <div id="table-holder">
+    <div class="empty">Loading ledger…</div>
+  </div>
+
+  <div class="footer-row">
+    <span id="status" class="status"></span>
+  </div>
+
+  <p class="section-label" style="margin-top:2.5rem;">Balances</p>
+  <p class="muted" style="margin:-0.5rem 0 1rem;">Only Devan and Emery carry running totals. Any other name in From or To is for reference only.</p>
+  <div id="balances" class="balances"></div>
+  <div id="total-funds"></div>
+
+</div>
+
+<script type="module">
+  // ============================================================
+  //  1. FIREBASE CONFIG  —  paste your project's values here.
+  //     Firebase console -> Project settings -> "Your apps" -> SDK setup.
+  // ============================================================
+  const firebaseConfig = {
+    apiKey: "AIzaSyB--b84gGX14s4osAMJ2FkR5DYVx2An7RM",
+    authDomain: "denvermoneybox.firebaseapp.com",
+    projectId: "denvermoneybox",
+    storageBucket: "denvermoneybox.firebasestorage.app",
+    messagingSenderId: "330355662764",
+    appId: "1:330355662764:web:12ea18df9eebe7bc1fa409"
+  };
+
+  // ============================================================
+  //  2. SHARED ACCESS  —  the ledger is unlocked by ONE shared
+  //     password. Behind the scenes the app signs in to this one
+  //     Firebase account; everyone who knows the password uses it.
+  //     Create this exact account once (Authentication -> Users ->
+  //     Add user) with the email below and the password you want
+  //     to share. To change the password later, change it on that
+  //     user in the Firebase console — no code change needed.
+  // ============================================================
+  const SHARED_EMAIL = "access@denvermoneybox.app";
+
+  // ============================================================
+  //  Firebase SDK (modular, loaded from Google's CDN)
+  // ============================================================
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-app.js";
+  import {
+    getAuth, onAuthStateChanged, signInWithEmailAndPassword,
+    signOut, setPersistence, browserLocalPersistence
+  } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-auth.js";
+  import {
+    getFirestore, collection, addDoc, deleteDoc, doc, onSnapshot
+  } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
+
+  const COLLECTION = "ledgerEntries";
+  const notConfigured = firebaseConfig.apiKey.startsWith("PASTE");
+
+  // ---- element refs ----
+  const authView = document.getElementById('auth-view');
+  const appView = document.getElementById('app-view');
+  const setupNotice = document.getElementById('setup-notice');
+  const authForm = document.getElementById('auth-form');
+  const passwordInput = document.getElementById('auth-password');
+  const loginBtn = document.getElementById('login-btn');
+  const authError = document.getElementById('auth-error');
+  const logoutBtn = document.getElementById('logout-btn');
+
+  const personInput = document.getElementById('f-person');
+  const directionInput = document.getElementById('f-direction');
+  const counterpartyInput = document.getElementById('f-counterparty');
+  const counterpartyWarn = document.getElementById('counterparty-warn');
+  const purposeInput = document.getElementById('f-purpose');
+  const amountInput = document.getElementById('f-amount');
+  const methodInput = document.getElementById('f-method');
+  const dateInput = document.getElementById('f-date');
+  const addBtn = document.getElementById('add-btn');
+  const tableHolder = document.getElementById('table-holder');
+  const balancesHolder = document.getElementById('balances');
+  const totalFundsHolder = document.getElementById('total-funds');
+  const statusEl = document.getElementById('status');
+
+  let entries = [];
+  let loaded = false;
+  let unsubscribe = null;
+  let auth = null, db = null;
+
+  // ---- gate on config ----
+  if(notConfigured){
+    setupNotice.classList.remove('hidden');
+    authForm.classList.add('hidden');
+  } else {
+    startFirebase();
+  }
+
+  function startFirebase(){
+    const app = initializeApp(firebaseConfig);
+    auth = getAuth(app);
+    db = getFirestore(app);
+
+    setPersistence(auth, browserLocalPersistence).catch(() => {});
+
+    onAuthStateChanged(auth, (user) => {
+      if(user){
+        showApp();
+      } else {
+        showAuth();
+      }
+    });
+  }
+
+  function setAuthError(msg){ authError.textContent = msg || ''; }
+
+  function friendlyAuthError(err){
+    const c = (err && err.code) || '';
+    if(c.includes('invalid-credential') || c.includes('wrong-password') || c.includes('user-not-found'))
+      return 'Incorrect password — or the shared account hasn\u2019t been set up yet.';
+    if(c.includes('too-many-requests')) return 'Too many attempts — wait a moment and try again.';
+    if(c.includes('network')) return 'Network problem — check your connection and retry.';
+    if(c.includes('unauthorized-domain')) return 'This site\u2019s domain is not authorized in Firebase Auth settings.';
+    return (err && err.message) || 'Something went wrong. Try again.';
+  }
+
+  // ---- auth actions ----
+  async function attemptUnlock(){
+    if(!auth) return;
+    setAuthError('');
+    if(!passwordInput.value){ setAuthError('Enter the password.'); return; }
+    loginBtn.disabled = true;
+    try{
+      await signInWithEmailAndPassword(auth, SHARED_EMAIL, passwordInput.value);
+    }catch(err){ setAuthError(friendlyAuthError(err)); }
+    loginBtn.disabled = false;
+  }
+
+  loginBtn.addEventListener('click', attemptUnlock);
+  passwordInput.addEventListener('keydown', (ev) => { if(ev.key === 'Enter') attemptUnlock(); });
+
+  logoutBtn.addEventListener('click', () => { if(auth) signOut(auth); });
+
+  // ---- view switching ----
+  function showAuth(){
+    if(unsubscribe){ unsubscribe(); unsubscribe = null; }
+    entries = []; loaded = false;
+    appView.classList.add('hidden');
+    authView.classList.remove('hidden');
+    passwordInput.value = '';
+  }
+
+  function showApp(){
+    authView.classList.add('hidden');
+    appView.classList.remove('hidden');
+    startSync();
+  }
+
+  // ---- Firestore live sync ----
+  function startSync(){
+    if(unsubscribe) return;
+    setStatus('Connecting…');
+    unsubscribe = onSnapshot(collection(db, COLLECTION),
+      (snap) => {
+        entries = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        loaded = true;
+        render();
+        setStatus('Synced');
+      },
+      (err) => { setStatus('Sync error: ' + err.message, true); }
+    );
+  }
+
+  function setStatus(msg, isErr){
+    statusEl.textContent = msg || '';
+    statusEl.className = 'status' + (isErr ? ' err' : '');
+  }
+
+  // ---- helpers ----
+  function fmtMoney(n){
+    const v = Number(n) || 0;
+    return v.toLocaleString(undefined, {minimumFractionDigits:2, maximumFractionDigits:2});
+  }
+  function fmtDate(iso){
+    try{
+      const d = new Date(iso + 'T00:00:00');
+      return d.toLocaleDateString(undefined, {month:'short', day:'numeric', year:'numeric'});
+    }catch(e){ return iso; }
+  }
+  function escapeHtml(str){
+    if(str === undefined || str === null) return '';
+    return String(str)
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+      .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  }
+
+  const TRACKED = ['Devan', 'Emery'];
+  function norm(s){ return (s || '').trim().toLowerCase(); }
+  function isTracked(name){ return TRACKED.some(t => norm(t) === norm(name)); }
+
+  function levenshtein(a, b){
+    const m = a.length, n = b.length;
+    if(m === 0) return n;
+    if(n === 0) return m;
+    const dp = Array.from({length: m+1}, () => new Array(n+1).fill(0));
+    for(let i=0;i<=m;i++) dp[i][0]=i;
+    for(let j=0;j<=n;j++) dp[0][j]=j;
+    for(let i=1;i<=m;i++){
+      for(let j=1;j<=n;j++){
+        const cost = a[i-1]===b[j-1] ? 0 : 1;
+        dp[i][j] = Math.min(dp[i-1][j]+1, dp[i][j-1]+1, dp[i-1][j-1]+cost);
+      }
+    }
+    return dp[m][n];
+  }
+  function nearMatch(name){
+    const n = norm(name);
+    if(!n || n.length < 3) return null;
+    if(isTracked(n)) return null;
+    for(const t of TRACKED){
+      const dist = levenshtein(n, norm(t));
+      if(dist > 0 && dist <= 2) return t;
+    }
+    return null;
+  }
+
+  // ---- rendering ----
+  function render(){
+    renderTable();
+    renderBalances();
+    renderTotalFunds();
+  }
+
+  function renderTable(){
+    if(!loaded){
+      tableHolder.innerHTML = '<div class="empty">Loading ledger…</div>';
+      return;
+    }
+    if(entries.length === 0){
+      tableHolder.innerHTML = '<div class="empty">No transactions yet. Add the first one above.</div>';
+      return;
+    }
+    const sorted = [...entries].sort((a,b) => {
+      const d = (b.date||'').localeCompare(a.date||'');
+      return d !== 0 ? d : (b.ts||0) - (a.ts||0);
+    });
+    let html = '<table><thead><tr>' +
+      '<th>Date</th><th>From</th><th>To</th><th>For</th><th>Method</th><th style="text-align:right;">Amount</th><th>Entered by</th><th></th>' +
+      '</tr></thead><tbody>';
+    for(const e of sorted){
+      const fromMatch = nearMatch(e.from);
+      const toMatch = nearMatch(e.to);
+      const fromCell = fromMatch
+        ? '<span class="name-flag" title="Did you mean \'' + fromMatch + '\'?">' + escapeHtml(e.from) + '</span>'
+        : escapeHtml(e.from);
+      const toCell = toMatch
+        ? '<span class="name-flag" title="Did you mean \'' + toMatch + '\'?">' + escapeHtml(e.to) + '</span>'
+        : escapeHtml(e.to);
+      html += '<tr>' +
+        '<td class="muted" data-label="Date">' + fmtDate(e.date) + '</td>' +
+        '<td data-label="From">' + fromCell + '</td>' +
+        '<td data-label="To">' + toCell + '</td>' +
+        '<td data-label="For">' + escapeHtml(e.purpose || '\u2014') + '</td>' +
+        '<td class="muted" data-label="Method">' + escapeHtml(e.method || '\u2014') + '</td>' +
+        '<td class="num" data-label="Amount">' + fmtMoney(e.amount) + '</td>' +
+        '<td class="muted" data-label="Entered by">' + escapeHtml(e.enteredBy || '\u2014') + '</td>' +
+        '<td class="row-actions"><button class="del-btn" data-id="' + e.id + '" aria-label="Delete entry">remove</button></td>' +
+        '</tr>';
+    }
+    html += '</tbody></table>';
+    tableHolder.innerHTML = html;
+
+    tableHolder.querySelectorAll('.del-btn').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const id = btn.getAttribute('data-id');
+        btn.disabled = true;
+        try{
+          await deleteDoc(doc(db, COLLECTION, id));
+        }catch(err){
+          setStatus('Could not delete - ' + err.message, true);
+          btn.disabled = false;
+        }
+      });
+    });
+  }
+
+  function renderBalances(){
+    let html = '';
+    for(const person of TRACKED){
+      let r = 0, s = 0;
+      for(const e of entries){
+        const amt = Number(e.amount) || 0;
+        if(norm(e.to) === norm(person)) r += amt;
+        if(norm(e.from) === norm(person)) s += amt;
+      }
+      const net = r - s;
+      const cls = net > 0 ? 'credit' : (net < 0 ? 'debit' : '');
+      const note = net > 0 ? 'net received' : (net < 0 ? 'net sent' : 'settled');
+      html += '<div class="bal-card">' +
+        '<div class="bal-name">' + escapeHtml(person) + '</div>' +
+        '<div class="bal-line"><span>Received</span><span class="v">' + fmtMoney(r) + '</span></div>' +
+        '<div class="bal-line"><span>Sent</span><span class="v">' + fmtMoney(s) + '</span></div>' +
+        '<div class="bal-net">' +
+          '<span class="label">Net</span>' +
+          '<span class="bal-amt ' + cls + '">' + (net >= 0 ? '+' : '\u2212') + fmtMoney(Math.abs(net)) + '</span>' +
+        '</div>' +
+        '<div class="bal-note">' + note + '</div>' +
+        '</div>';
+    }
+    balancesHolder.innerHTML = html;
+  }
+
+  function renderTotalFunds(){
+    if(entries.length === 0){
+      totalFundsHolder.innerHTML = '';
+      return;
+    }
+    let total = 0;
+    for(const e of entries){
+      const amt = Number(e.amount) || 0;
+      const toT = isTracked(e.to);
+      const fromT = isTracked(e.from);
+      if(toT && !fromT) total += amt;
+      else if(fromT && !toT) total -= amt;
+    }
+    totalFundsHolder.innerHTML =
+      '<div class="total-card">' +
+        '<span class="label">Net funds held (Devan &amp; Emery combined)</span>' +
+        '<span class="amt">' + fmtMoney(total) + '</span>' +
+      '</div>';
+  }
+
+  // ---- adding entries ----
+  async function handleAdd(){
+    if(!db){ return; }
+    const person = personInput.value;
+    const direction = directionInput.value;
+    const counterparty = counterpartyInput.value.trim();
+    const purpose = purposeInput.value.trim();
+    const amount = parseFloat(amountInput.value);
+    const date = dateInput.value || new Date().toISOString().slice(0,10);
+
+    if(!counterparty || isNaN(amount) || amount <= 0){
+      setStatus('Fill in who\u2019s on the other end and a valid amount', true);
+      return;
+    }
+
+    const from = direction === 'Sent' ? person : counterparty;
+    const to = direction === 'Sent' ? counterparty : person;
+
+    addBtn.disabled = true;
+    try{
+      await addDoc(collection(db, COLLECTION), {
+        date, from, to, purpose, amount,
+        method: methodInput.value,
+        enteredBy: person,
+        createdByEmail: (auth.currentUser && auth.currentUser.email) || null,
+        ts: Date.now()
+      });
+      counterpartyInput.value = '';
+      purposeInput.value = '';
+      amountInput.value = '';
+      dateInput.value = new Date().toISOString().slice(0,10);
+      counterpartyInput.focus();
+    }catch(err){
+      setStatus('Could not save - ' + err.message, true);
+    }
+    addBtn.disabled = false;
+  }
+
+  function updateFieldWarn(el, input){
+    const match = nearMatch(input.value);
+    el.textContent = match ? ('Did you mean "' + match + '"?') : '';
+  }
+
+  addBtn.addEventListener('click', handleAdd);
+  [counterpartyInput,purposeInput,amountInput].forEach(el => {
+    el.addEventListener('keydown', (ev) => { if(ev.key === 'Enter') handleAdd(); });
+  });
+  counterpartyInput.addEventListener('input', () => updateFieldWarn(counterpartyWarn, counterpartyInput));
+
+  dateInput.value = new Date().toISOString().slice(0,10);
+</script>
+</body>
+</html>
