@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ledger</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@500;600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+  :root{
+    --paper:#F2F0E8;
+    --paper-raised:#FAF9F4;
+    --ink:#1F2A24;
+    --ink-soft:#5B6459;
+    --rule:#D8D5C6;
+    --rule-strong:#B8B4A2;
+    --teal:#2F6E5C;
+    --teal-bg:#E4EEE9;
+    --brick:#8C3B2E;
+    --brick-bg:#F3E6E2;
+    --gold:#B08D3E;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{
+    max-width:880px;
+    margin:0 auto;
+    padding:2.5rem 1.5rem 4rem;
+  }
+  header{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    border-bottom:2px solid var(--ink);
+    padding-bottom:0.9rem;
+    margin-bottom:0.4rem;
+    gap:1rem;
+    flex-wrap:wrap;
+  }
+  h1{
+    font-family:'Source Serif 4',serif;
+    font-weight:600;
+    font-size:2rem;
+    margin:0;
+    letter-spacing:0.2px;
+  }
+  h1 span{
+    color:var(--gold);
+  }
+  .masthead-sub{
+    font-family:'Source Serif 4',serif;
+    font-style:italic;
+    font-size:0.85rem;
+    color:var(--ink-soft);
+    margin:0.15rem 0 0;
+  }
+  .subline{
+    font-size:0.85rem;
+    color:var(--ink-soft);
+    margin:0 0 2rem;
+  }
+
+  .entry-card{
+    background:var(--paper-raised);
+    border:1px solid var(--rule);
+    border-radius:8px;
+    padding:1.25rem 1.25rem 1.1rem;
+    margin-bottom:2.25rem;
+  }
+  .entry-title{
+    font-size:0.75rem;
+    text-transform:uppercase;
+    letter-spacing:0.08em;
+    color:var(--ink-soft);
+    margin:0 0 0.9rem;
+  }
+  .entry-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(130px, 1fr));
+    gap:0.75rem;
+    align-items:end;
+  }
+  .field label{
+    display:block;
+    font-size:0.72rem;
+    color:var(--ink-soft);
+    margin-bottom:0.3rem;
+  }
+  .field input,.field select{
+    width:100%;
+    font-family:'Inter',sans-serif;
+    font-size:0.92rem;
+    padding:0.5rem 0.6rem;
+    border:1px solid var(--rule-strong);
+    border-radius:4px;
+    background:#fff;
+    color:var(--ink);
+  }
+  .field input:focus,.field select:focus{
+    outline:none;
+    border-color:var(--gold);
+  }
+  .field.amount input{
+    font-family:'IBM Plex Mono',monospace;
+  }
+  .entry-actions{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-top:1rem;
+  }
+  .hint{
+    font-size:0.78rem;
+    color:var(--ink-soft);
+  }
+  button{
+    font-family:'Inter',sans-serif;
+    font-weight:500;
+    font-size:0.88rem;
+    padding:0.55rem 1.1rem;
+    border-radius:5px;
+    border:1px solid var(--ink);
+    background:var(--ink);
+    color:var(--paper-raised);
+    cursor:pointer;
+  }
+  button:hover{opacity:0.88;}
+  button.secondary{
+    background:transparent;
+    color:var(--ink-soft);
+    border:1px solid var(--rule-strong);
+    font-size:0.78rem;
+    padding:0.35rem 0.7rem;
+  }
+  button:disabled{opacity:0.5;cursor:not-allowed;}
+
+  .field-warn{
+    font-size:0.72rem;
+    color:var(--gold);
+    margin-top:0.3rem;
+    min-height:1em;
+  }
+  .name-flag{
+    text-decoration:underline dotted var(--gold);
+    text-underline-offset:2px;
+    cursor:help;
+  }
+  .section-label{
+    font-family:'Source Serif 4',serif;
+    font-size:1.1rem;
+    font-weight:600;
+    margin:0 0 0.75rem;
+  }
+
+  table{
+    width:100%;
+    border-collapse:collapse;
+    font-size:0.88rem;
+  }
+  thead th{
+    text-align:left;
+    font-size:0.7rem;
+    text-transform:uppercase;
+    letter-spacing:0.06em;
+    color:var(--ink-soft);
+    font-weight:500;
+    padding:0.5rem 0.5rem;
+    border-bottom:2px solid var(--ink);
+  }
+  tbody td{
+    padding:0.65rem 0.5rem;
+    border-bottom:1px solid var(--rule);
+    vertical-align:top;
+  }
+  tbody tr:hover{background:rgba(0,0,0,0.02);}
+  .num{
+    font-family:'IBM Plex Mono',monospace;
+    text-align:right;
+    white-space:nowrap;
+  }
+  .credit{color:var(--teal);}
+  .debit{color:var(--brick);}
+  .muted{color:var(--ink-soft);font-size:0.8rem;}
+  .del-btn{
+    background:none;
+    border:none;
+    color:var(--ink-soft);
+    font-size:0.78rem;
+    cursor:pointer;
+    padding:0.2rem 0.4rem;
+  }
+  .del-btn:hover{color:var(--brick);}
+  .empty{
+    padding:2rem 0.5rem;
+    text-align:center;
+    color:var(--ink-soft);
+    font-size:0.9rem;
+  }
+
+  .balances{
+    margin-top:2.5rem;
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+    gap:0.75rem;
+  }
+  .bal-card{
+    background:var(--paper-raised);
+    border:1px solid var(--rule);
+    border-radius:8px;
+    padding:0.9rem 1rem;
+  }
+  .bal-name{
+    font-size:0.82rem;
+    font-weight:500;
+    margin-bottom:0.5rem;
+  }
+  .bal-line{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    font-size:0.78rem;
+    color:var(--ink-soft);
+    padding:0.15rem 0;
+  }
+  .bal-line .v{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:0.85rem;
+    color:var(--ink);
+  }
+  .bal-net{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    border-top:1px solid var(--rule);
+    margin-top:0.4rem;
+    padding-top:0.4rem;
+  }
+  .bal-net .label{
+    font-size:0.78rem;
+    color:var(--ink-soft);
+  }
+  .bal-amt{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:1.15rem;
+  }
+  .bal-note{
+    font-size:0.7rem;
+    color:var(--ink-soft);
+    margin-top:0.15rem;
+  }
+
+  .total-card{
+    background:var(--ink);
+    border-radius:8px;
+    padding:1rem 1.25rem;
+    margin-top:1.5rem;
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+  }
+  .total-card .label{
+    font-size:0.85rem;
+    color:var(--paper-raised);
+    opacity:0.75;
+  }
+  .total-card .amt{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:1.3rem;
+    color:var(--paper-raised);
+  }
+
+  .footer-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-top:1.5rem;
+  }
+  .status{
+    font-size:0.75rem;
+    color:var(--ink-soft);
+  }
+  .status.err{color:var(--brick);}
+
+  @media (max-width:640px){
+    .entry-grid{grid-template-columns:1fr 1fr;}
+    header{flex-direction:column;align-items:flex-start;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div>
+      <h1>The Denver<span> Money Box</span></h1>
+      <p class="masthead-sub">Don&rsquo;t be a Judas</p>
+    </div>
+  </header>
+  <p class="subline">Every entry here is visible to anyone using this ledger. Add a transaction below — it syncs for everyone.</p>
+
+  <div class="entry-card">
+    <p class="entry-title">Record a transaction</p>
+    <div class="entry-grid">
+      <div class="field">
+        <label for="f-person">Your name</label>
+        <select id="f-person">
+          <option value="Devan">Devan</option>
+          <option value="Emery">Emery</option>
+        </select>
+        <div class="field-warn"></div>
+      </div>
+      <div class="field">
+        <label for="f-direction">Sent or received</label>
+        <select id="f-direction">
+          <option value="Sent">Sent</option>
+          <option value="Received">Received</option>
+        </select>
+        <div class="field-warn"></div>
+      </div>
+      <div class="field">
+        <label for="f-counterparty">Sent to / received from</label>
+        <input id="f-counterparty" type="text" placeholder="Who's on the other end" />
+        <div class="field-warn" id="counterparty-warn"></div>
+      </div>
+      <div class="field">
+        <label for="f-purpose">For</label>
+        <input id="f-purpose" type="text" placeholder="What it was for" />
+        <div class="field-warn"></div>
+      </div>
+      <div class="field amount">
+        <label for="f-amount">Amount</label>
+        <input id="f-amount" type="number" step="0.01" placeholder="0.00" />
+        <div class="field-warn"></div>
+      </div>
+      <div class="field">
+        <label for="f-method">Payment method</label>
+        <select id="f-method">
+          <option value="Cash">Cash</option>
+          <option value="Venmo">Venmo</option>
+          <option value="Zelle">Zelle</option>
+          <option value="PayPal">PayPal</option>
+          <option value="Bank transfer">Bank transfer</option>
+          <option value="Check">Check</option>
+          <option value="Card">Card</option>
+          <option value="Other">Other</option>
+        </select>
+        <div class="field-warn"></div>
+      </div>
+      <div class="field">
+        <label for="f-date">Date</label>
+        <input id="f-date" type="date" />
+        <div class="field-warn"></div>
+      </div>
+    </div>
+    <div class="entry-actions">
+      <span class="hint">Date defaults to today, but you can backdate an entry.</span>
+      <button id="add-btn">Add entry</button>
+    </div>
+  </div>
+
+  <p class="section-label">Transactions</p>
+  <div id="table-holder">
+    <div class="empty">Loading ledger…</div>
+  </div>
+
+  <div class="footer-row">
+    <span id="status" class="status"></span>
+    <button class="secondary" id="refresh-btn">Refresh</button>
+  </div>
+
+  <p class="section-label" style="margin-top:2.5rem;">Balances</p>
+  <p class="muted" style="margin:-0.5rem 0 1rem;">Only Devan and Emery carry running totals. Any other name in From or To is for reference only.</p>
+  <div id="balances" class="balances"></div>
+  <div id="total-funds"></div>
+
+</div>
+
+<script>
+(function(){
+  const LEDGER_KEY = 'ledger:entries';
+  let entries = [];
+  let loaded = false;
+
+  const personInput = document.getElementById('f-person');
+  const directionInput = document.getElementById('f-direction');
+  const counterpartyInput = document.getElementById('f-counterparty');
+  const counterpartyWarn = document.getElementById('counterparty-warn');
+  const purposeInput = document.getElementById('f-purpose');
+  const amountInput = document.getElementById('f-amount');
+  const methodInput = document.getElementById('f-method');
+  const dateInput = document.getElementById('f-date');
+  const addBtn = document.getElementById('add-btn');
+  const refreshBtn = document.getElementById('refresh-btn');
+  const tableHolder = document.getElementById('table-holder');
+  const balancesHolder = document.getElementById('balances');
+  const totalFundsHolder = document.getElementById('total-funds');
+  const statusEl = document.getElementById('status');
+
+  function setStatus(msg, isErr){
+    statusEl.textContent = msg || '';
+    statusEl.className = 'status' + (isErr ? ' err' : '');
+  }
+
+  function fmtMoney(n){
+    const v = Number(n) || 0;
+    return v.toLocaleString(undefined, {minimumFractionDigits:2, maximumFractionDigits:2});
+  }
+
+  function fmtDate(iso){
+    try{
+      const d = new Date(iso);
+      return d.toLocaleDateString(undefined, {month:'short', day:'numeric', year:'numeric'});
+    }catch(e){ return iso; }
+  }
+
+  async function loadPerson(){
+    try{
+      const res = await window.storage.get('ledger:your-name', false);
+      if(res && res.value) personInput.value = res.value;
+    }catch(e){ /* no name saved yet, defaults to first option */ }
+  }
+
+  async function savePerson(){
+    try{
+      await window.storage.set('ledger:your-name', personInput.value, false);
+    }catch(e){ /* ignore */ }
+  }
+
+  async function loadEntries(){
+    setStatus('Syncing…');
+    try{
+      const res = await window.storage.get(LEDGER_KEY, true);
+      entries = res && res.value ? JSON.parse(res.value) : [];
+    }catch(e){
+      entries = [];
+    }
+    loaded = true;
+    render();
+    setStatus('Synced just now');
+  }
+
+  async function saveEntries(){
+    try{
+      const result = await window.storage.set(LEDGER_KEY, JSON.stringify(entries), true);
+      if(!result){
+        setStatus('Could not save — try again', true);
+        return false;
+      }
+      setStatus('Synced just now');
+      return true;
+    }catch(e){
+      setStatus('Could not save — try again', true);
+      return false;
+    }
+  }
+
+  function render(){
+    renderTable();
+    renderBalances();
+    renderTotalFunds();
+  }
+
+  function renderTable(){
+    if(!loaded){
+      tableHolder.innerHTML = '<div class="empty">Loading ledger…</div>';
+      return;
+    }
+    if(entries.length === 0){
+      tableHolder.innerHTML = '<div class="empty">No transactions yet. Add the first one above.</div>';
+      return;
+    }
+    const sorted = [...entries].sort((a,b) => {
+      const d = (b.date||'').localeCompare(a.date||'');
+      return d !== 0 ? d : (b.ts||0) - (a.ts||0);
+    });
+    let html = '<table><thead><tr>' +
+      '<th>Date</th><th>From</th><th>To</th><th>For</th><th>Method</th><th style="text-align:right;">Amount</th><th>Entered by</th><th></th>' +
+      '</tr></thead><tbody>';
+    for(const e of sorted){
+      const fromMatch = nearMatch(e.from);
+      const toMatch = nearMatch(e.to);
+      const fromCell = fromMatch
+        ? '<span class="name-flag" title="Did you mean \'' + fromMatch + '\'?">' + escapeHtml(e.from) + '</span>'
+        : escapeHtml(e.from);
+      const toCell = toMatch
+        ? '<span class="name-flag" title="Did you mean \'' + toMatch + '\'?">' + escapeHtml(e.to) + '</span>'
+        : escapeHtml(e.to);
+      html += '<tr>' +
+        '<td class="muted">' + fmtDate(e.date) + '</td>' +
+        '<td>' + fromCell + '</td>' +
+        '<td>' + toCell + '</td>' +
+        '<td>' + escapeHtml(e.purpose || '\u2014') + '</td>' +
+        '<td class="muted">' + escapeHtml(e.method || '\u2014') + '</td>' +
+        '<td class="num">' + fmtMoney(e.amount) + '</td>' +
+        '<td class="muted">' + escapeHtml(e.enteredBy || '\u2014') + '</td>' +
+        '<td><button class="del-btn" data-id="' + e.id + '" aria-label="Delete entry">remove</button></td>' +
+        '</tr>';
+    }
+    html += '</tbody></table>';
+    tableHolder.innerHTML = html;
+
+    tableHolder.querySelectorAll('.del-btn').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const id = btn.getAttribute('data-id');
+        entries = entries.filter(e => e.id !== id);
+        render();
+        await saveEntries();
+      });
+    });
+  }
+
+  const TRACKED = ['Devan', 'Emery'];
+  function norm(s){ return (s || '').trim().toLowerCase(); }
+  function isTracked(name){ return TRACKED.some(t => norm(t) === norm(name)); }
+
+  function levenshtein(a, b){
+    const m = a.length, n = b.length;
+    if(m === 0) return n;
+    if(n === 0) return m;
+    const dp = Array.from({length: m+1}, () => new Array(n+1).fill(0));
+    for(let i=0;i<=m;i++) dp[i][0]=i;
+    for(let j=0;j<=n;j++) dp[0][j]=j;
+    for(let i=1;i<=m;i++){
+      for(let j=1;j<=n;j++){
+        const cost = a[i-1]===b[j-1] ? 0 : 1;
+        dp[i][j] = Math.min(dp[i-1][j]+1, dp[i][j-1]+1, dp[i-1][j-1]+cost);
+      }
+    }
+    return dp[m][n];
+  }
+
+  function nearMatch(name){
+    const n = norm(name);
+    if(!n || n.length < 3) return null;
+    if(isTracked(n)) return null;
+    for(const t of TRACKED){
+      const dist = levenshtein(n, norm(t));
+      if(dist > 0 && dist <= 2) return t;
+    }
+    return null;
+  }
+
+  function renderBalances(){
+    let html = '';
+    for(const person of TRACKED){
+      let r = 0, s = 0;
+      for(const e of entries){
+        const amt = Number(e.amount) || 0;
+        if(norm(e.to) === norm(person)) r += amt;
+        if(norm(e.from) === norm(person)) s += amt;
+      }
+      const net = r - s;
+      const cls = net > 0 ? 'credit' : (net < 0 ? 'debit' : '');
+      const note = net > 0 ? 'net received' : (net < 0 ? 'net sent' : 'settled');
+      html += '<div class="bal-card">' +
+        '<div class="bal-name">' + escapeHtml(person) + '</div>' +
+        '<div class="bal-line"><span>Received</span><span class="v">' + fmtMoney(r) + '</span></div>' +
+        '<div class="bal-line"><span>Sent</span><span class="v">' + fmtMoney(s) + '</span></div>' +
+        '<div class="bal-net">' +
+          '<span class="label">Net</span>' +
+          '<span class="bal-amt ' + cls + '">' + (net >= 0 ? '+' : '\u2212') + fmtMoney(Math.abs(net)) + '</span>' +
+        '</div>' +
+        '<div class="bal-note">' + note + '</div>' +
+        '</div>';
+    }
+    balancesHolder.innerHTML = html;
+  }
+
+  function renderTotalFunds(){
+    if(entries.length === 0){
+      totalFundsHolder.innerHTML = '';
+      return;
+    }
+    let total = 0;
+    for(const e of entries){
+      const amt = Number(e.amount) || 0;
+      const toT = isTracked(e.to);
+      const fromT = isTracked(e.from);
+      if(toT && !fromT) total += amt;
+      else if(fromT && !toT) total -= amt;
+    }
+    totalFundsHolder.innerHTML =
+      '<div class="total-card">' +
+        '<span class="label">Net funds held (Devan &amp; Emery combined)</span>' +
+        '<span class="amt">' + fmtMoney(total) + '</span>' +
+      '</div>';
+  }
+
+  function escapeHtml(str){
+    if(str === undefined || str === null) return '';
+    return String(str)
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+      .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  }
+
+  async function handleAdd(){
+    const person = personInput.value;
+    const direction = directionInput.value;
+    const counterparty = counterpartyInput.value.trim();
+    const purpose = purposeInput.value.trim();
+    const amount = parseFloat(amountInput.value);
+    const date = dateInput.value || new Date().toISOString().slice(0,10);
+
+    if(!counterparty || isNaN(amount) || amount <= 0){
+      setStatus('Fill in who\u2019s on the other end and a valid amount', true);
+      return;
+    }
+
+    const from = direction === 'Sent' ? person : counterparty;
+    const to = direction === 'Sent' ? counterparty : person;
+
+    addBtn.disabled = true;
+    const entry = {
+      id: 'e_' + Date.now() + '_' + Math.random().toString(36).slice(2,8),
+      date,
+      from, to, purpose, amount,
+      method: methodInput.value,
+      enteredBy: person,
+      ts: Date.now()
+    };
+    entries.push(entry);
+    render();
+    await savePerson();
+    const ok = await saveEntries();
+    if(ok){
+      counterpartyInput.value = '';
+      purposeInput.value = '';
+      amountInput.value = '';
+      dateInput.value = new Date().toISOString().slice(0,10);
+      counterpartyInput.focus();
+    }
+    addBtn.disabled = false;
+  }
+
+  function updateFieldWarn(el, input){
+    const match = nearMatch(input.value);
+    el.textContent = match ? ('Did you mean "' + match + '"?') : '';
+  }
+
+  addBtn.addEventListener('click', handleAdd);
+  [counterpartyInput,purposeInput,amountInput].forEach(el => {
+    el.addEventListener('keydown', (ev) => { if(ev.key === 'Enter') handleAdd(); });
+  });
+  counterpartyInput.addEventListener('input', () => updateFieldWarn(counterpartyWarn, counterpartyInput));
+  personInput.addEventListener('change', savePerson);
+  refreshBtn.addEventListener('click', loadEntries);
+
+  dateInput.value = new Date().toISOString().slice(0,10);
+  loadPerson();
+  loadEntries();
+  setInterval(loadEntries, 8000);
+})();
+</script>
+</body>
+</html>
